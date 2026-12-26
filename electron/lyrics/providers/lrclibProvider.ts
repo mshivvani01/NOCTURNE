@@ -135,7 +135,7 @@ function extractRecordText(e: Record<string, unknown>): StoredRecord | null {
 export function createLrclibProvider(env: ProviderEnv, deps: AdapterDeps = {}): RemoteLyricsProvider & { dormantReason(): DormantReason | null } {
   const cfg = readLrclibConfig(env);
   const gate = new RequestGate(450, 2500, deps.now, deps.sleep); // polite: >= 450ms spacing per LRCLIB docs (200-500ms)
-  const userAgent = cfg.userAgent ?? `${APP_USER_AGENT_PRODUCT} (https://github.com/pixel-and-co/nocturne; desktop lyrics visualizer)`;
+  const userAgent = cfg.userAgent ?? `${APP_USER_AGENT_PRODUCT} (https://github.com/mshivvani01/NOCTURNE; desktop lyrics visualizer)`;
   const http = (signal: AbortSignal) => ({ allowedHost: HOST, signal, userAgent, fetchImpl: deps.fetchImpl, retryOn503: true });
   const memRecords = new Map<string, StoredRecord>();
 

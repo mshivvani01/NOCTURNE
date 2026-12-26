@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import { SPOTIFY_APP_PATTERN } from '../../electron/media/mediaProtocol';
@@ -192,21 +192,22 @@ describe.skipIf(!pwsh)('PowerShell harness scripts (needs pwsh; syntax + pure fu
     const r = run(`. '${common}'; (Test-IsHelperCommandLine 'powershell.exe -NoLogo -NoProfile -NonInteractive -EncodedCommand ${enc}'); (Test-IsHelperCommandLine 'powershell.exe -EncodedCommand ${other}'); (Test-IsHelperCommandLine 'powershell.exe -File x.ps1'); (Test-IsHelperCommandLine '')`);
     expect(r.stdout.trim().split(/\r?\n/)).toEqual(['True', 'False', 'False', 'False']);
   });
-  it('Stop-OwnProcess REFUSES a process named spotify, a non-NOCTURNE process and a non-helper powershell', () => {
+  it.skipIf(process.platform !== 'linux')('Stop-OwnProcess REFUSES a process named spotify and a non-NOCTURNE process', async () => {
     const common = path.join(root, 'acceptance/windows/lib/Common.ps1').replace(/\\/g, '/');
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'noc-'));
     const fake = path.join(tmp, 'spotify');
     fs.copyFileSync('/bin/sleep', fake); fs.chmodSync(fake, 0o755);
-    const child = spawnSync('bash', ['-c', `'${fake}' 30 >/dev/null 2>&1 & echo $!`], { encoding: 'utf8' });
-    const pid = Number(child.stdout.trim());
+    const child = spawn(fake, ['30'], { stdio: 'ignore' });
+    await new Promise<void>((resolve, reject) => { child.once('spawn', resolve); child.once('error', reject); });
+    const pid = child.pid!;
     try {
       const r = run(`. '${common}'; try { Stop-OwnProcess -ProcessId ${pid} -Kind nocturne-main -ProcessName NOCTURNE -Reason t; 'NOT-REFUSED' } catch { $_.Exception.Message }`);
       expect(r.stdout).toMatch(/REFUSED: pid \d+ is Spotify/);
       expect(() => process.kill(pid, 0)).not.toThrow(); // still alive
       const r2 = run(`. '${common}'; try { Stop-OwnProcess -ProcessId $PID -Kind nocturne-main -ProcessName NOCTURNE -Reason t; 'NOT-REFUSED' } catch { $_.Exception.Message }`);
       expect(r2.stdout).toMatch(/REFUSED/);
-    } finally { try { process.kill(pid); } catch { /* gone */ } }
-  });
+    } finally { child.kill(); fs.rmSync(tmp, { recursive: true, force: true }); }
+  }, 10000);
   it('Compare-SpotifyIdentity reports PID/start-time differences', () => {
     const common = path.join(root, 'acceptance/windows/lib/Common.ps1').replace(/\\/g, '/');
     const r = run(`. '${common}'; $a=@([pscustomobject]@{Pid=1;Started='t1'}); $b=@([pscustomobject]@{Pid=1;Started='t1'}); $c=@([pscustomobject]@{Pid=2;Started='t2'}); (Compare-SpotifyIdentity $a $b).Same; (Compare-SpotifyIdentity $a $c).Same`);

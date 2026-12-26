@@ -316,6 +316,6 @@ describe('3.3.0 LRCLIB adapter facts that are testable offline', () => {
     const seen: string[] = [];
     const f: FetchLike = async (url, init) => (seen.push(init.headers['User-Agent']), m.f(url, init));
     await createLrclibProvider(LRCLIB_ON, { fetchImpl: f, sleep: noSleep }).search({ title: 'x' }, sig());
-    expect(seen[0]).toMatch(/^NOCTURNE\/6\.1\.0 /);
+    expect(seen[0]).toMatch(/^NOCTURNE\/6\.1\.1 /);
   });
 });
