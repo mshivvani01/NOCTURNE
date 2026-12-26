@@ -1,0 +1,282 @@
+.stage {
+  position: fixed;
+  inset: 0;
+  background: var(--black);
+  overflow: hidden;
+}
+
+.stage.cursor-hidden,
+.stage.cursor-hidden * {
+  cursor: none;
+}
+
+.border-light-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.stage.cinematic-idle .titlebar:not(:hover):not(:focus-within),
+.stage.cinematic-idle .playbar:not(:hover):not(:focus-within) {
+  opacity: 0.14;
+}
+
+.constellation-canvas {
+  position: absolute;
+  /* Window chrome (title bar, playback bar) lives outside the canvas, so labels can never sit under it. */
+  top: var(--titlebar-h);
+  bottom: var(--playbar-h);
+  left: 0;
+  width: 100%;
+  height: calc(100% - var(--titlebar-h) - var(--playbar-h));
+  display: block;
+}
+
+/* ---- Title bar: only .titlebar-drag drags; every button is no-drag ---- */
+.titlebar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--titlebar-h);
+  display: flex;
+  align-items: stretch;
+  z-index: 3;
+  opacity: 0.3;
+  transition: opacity 0.5s ease-out;
+}
+.titlebar.is-active,
+.titlebar:hover,
+.titlebar:focus-within {
+  opacity: 1;
+}
+.titlebar-drag {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding-left: 18px;
+  -webkit-app-region: drag;
+}
+.titlebar-brand {
+  font-size: 11px;
+  font-weight: 300;
+  letter-spacing: 0.42em;
+  color: var(--lavender);
+  opacity: 0.55;
+}
+.window-controls {
+  display: flex;
+  -webkit-app-region: no-drag;
+}
+.wc-button {
+  width: 46px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--lavender);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.12s ease;
+}
+.wc-button:hover {
+  background: rgba(167, 139, 250, 0.14);
+  color: var(--soft-white);
+}
+.wc-button:active {
+  background: rgba(167, 139, 250, 0.26);
+  transform: scale(0.94);
+}
+.wc-close:hover {
+  background: rgba(196, 80, 120, 0.4);
+}
+.wc-close:active {
+  background: rgba(196, 80, 120, 0.6);
+}
+.wc-button:focus-visible,
+.pb-button:focus-visible {
+  outline: 1px solid rgba(201, 184, 255, 0.7);
+  outline-offset: -3px;
+}
+
+/* ---- Playback bar ---- */
+.playbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--playbar-h);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 24px;
+  z-index: 3;
+  opacity: 0.35;
+  transition: opacity 0.5s ease-out;
+}
+.playbar.is-active,
+.playbar:hover,
+.playbar:focus-within {
+  opacity: 1;
+}
+.playbar-row {
+  width: min(560px, 100%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pb-button {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(201, 184, 255, 0.22);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--lavender);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.12s ease;
+}
+.pb-button:hover {
+  background: rgba(167, 139, 250, 0.14);
+  border-color: rgba(201, 184, 255, 0.5);
+  color: var(--soft-white);
+}
+.pb-button:active {
+  background: rgba(167, 139, 250, 0.26);
+  transform: scale(0.93);
+}
+.pb-time {
+  flex: none;
+  min-width: 34px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: rgba(243, 238, 255, 0.7);
+}
+.pb-total {
+  text-align: right;
+}
+.pb-progress {
+  flex: 1;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(201, 184, 255, 0.18);
+  overflow: hidden;
+}
+.pb-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(167, 139, 250, 0.7), rgba(243, 238, 255, 0.95));
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.pb-caption {
+  margin: 0;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 300;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(243, 238, 255, 0.45);
+}
+.pb-badge {
+  padding: 1px 6px;
+  border: 1px solid rgba(201, 184, 255, 0.3);
+  border-radius: 8px;
+  color: var(--lavender);
+}
+.pb-caption[data-state='complete'] > span:nth-child(2) {
+  color: var(--lavender);
+}
+
+.stage-prompt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  margin: -0.6em 0 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 300;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(201, 184, 255, 0.55);
+  pointer-events: none;
+  animation: fade-in 1.6s ease-out both;
+}
+
+.canvas-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: rgba(243, 238, 255, 0.7);
+  letter-spacing: 0.08em;
+  font-weight: 300;
+  animation: fade-in 1.2s ease-out both;
+}
+
+/* Development panel (only rendered in dev builds) */
+.dev-panel {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  width: 300px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  font: 12px/1.3 var(--font);
+  color: #ddd;
+  background: rgba(10, 6, 20, 0.88);
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  border-radius: 8px;
+  user-select: text;
+}
+.dev-panel header {
+  display: flex;
+  justify-content: space-between;
+  color: var(--lavender);
+}
+.dev-panel .row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+}
+.dev-panel button,
+.dev-panel select,
+.dev-panel textarea {
+  font: inherit;
+  color: #eee;
+  background: #1a1230;
+  border: 1px solid rgba(167, 139, 250, 0.4);
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+.dev-panel button {
+  cursor: pointer;
+}
+.dev-panel button:hover {
+  background: #2a1d4d;
+}
+.dev-panel .warnings {
+  margin: 0;
+  padding-left: 16px;
+  color: #ffcf8a;
+}
+.dev-panel small {
+  color: #8a80a8;
+}

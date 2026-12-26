@@ -1,0 +1,2 @@
+# Playback verification (2.0.1)
+No change to SMTC, the playback clock or the timeline in this release. Their 1.9.1 test status applies: automated with simulated inputs only (see `PLAYBACK-TEST-RESULTS-1.9.1.md`); real SMTC/Spotify behaviour, drift against real jitter, seeking, pause/resume and track-change timing are **not verified (Windows required)**. Enhanced LRC = exact word times, standard LRC = estimated words (labelled), TXT = progressive reading (never claimed as synchronised).

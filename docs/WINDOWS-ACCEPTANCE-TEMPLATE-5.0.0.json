@@ -1,0 +1,30 @@
+{
+  "version": "5.0.0",
+  "status": "EXTERNALLY_PENDING",
+  "environment": {
+    "os": "Windows 10 1809+ / Windows 11 x64",
+    "spotifyDesktopVersion": "",
+    "nocturneBinary": "NOCTURNE-Setup-5.0.0.exe | NOCTURNE-5.0.0-Portable.exe"
+  },
+  "metrics": {
+    "englishTracksTested": 0,
+    "nonEnglishTracksTested": 0,
+    "mixedTracksTested": 0,
+    "spotifyDetectionSuccessRate": null,
+    "automaticRetrievalCoverage": null,
+    "nonEnglishLeakageCount": null,
+    "seekCorrectionLatencyMs": null,
+    "demoFallbackDuringSpotifyCount": null
+  },
+  "scenarios": {
+    "spotifyStartedBeforeNocturne": "PENDING",
+    "spotifyStartedAfterNocturne": "PENDING",
+    "pauseResumeSync": "PENDING",
+    "forwardBackwardSeek": "PENDING",
+    "rapidTrackSwitching": "PENDING",
+    "repeatAndShuffle": "PENDING",
+    "offlineCachedRecovery": "PENDING",
+    "networkReconnect": "PENDING",
+    "extendedContinuousPlayback": "PENDING"
+  }
+}

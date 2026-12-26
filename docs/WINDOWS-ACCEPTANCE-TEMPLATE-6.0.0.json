@@ -1,0 +1,27 @@
+{
+  "version": "6.0.0",
+  "status": "EXTERNALLY_PENDING_ON_WINDOWS",
+  "environment": {
+    "os": "",
+    "architecture": "x64",
+    "spotifyDesktopVersion": "",
+    "binaryTested": "NOCTURNE-Setup-6.0.0.exe | NOCTURNE-6.0.0-Portable.exe"
+  },
+  "automatedChecks": {
+    "checksumMatch": null,
+    "smtcDetectedSpotify": null,
+    "lrclibReachable": null,
+    "startupHealthy": null
+  },
+  "manualAcceptance": {
+    "englishTracksTested": 0,
+    "nonEnglishTracksTested": 0,
+    "mixedTracksTested": 0,
+    "instrumentalTracksTested": 0,
+    "unavailableTracksTested": 0,
+    "pauseResumeSeekPass": null,
+    "rapidTrackSwitchPass": null,
+    "zeroDemoFallbackDuringSpotify": null
+  },
+  "notes": ""
+}

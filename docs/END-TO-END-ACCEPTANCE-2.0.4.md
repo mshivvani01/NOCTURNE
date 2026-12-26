@@ -1,0 +1,4 @@
+# End-to-end lyrics-to-constellation acceptance — **BLOCKED**
+The journey requires Spotify playing on Windows with the real SMTC helper; that is unavailable here, so steps 2-17 (detect session, match track, current-word highlight, pause/resume/seek, track change clears lyrics, close NOCTURNE with Spotify still playing) are **BLOCKED** for Enhanced LRC, standard LRC and TXT.
+
+What exists (automated, mocked media input — not acceptance evidence): parsers, timeline building, matching, playback clock and stale-lyrics clearing are covered by the existing Vitest suites (`lyrics`, `timelineBuild`, `matching`, `playback*`, `musicSession`). Timing labels are unchanged: Enhanced LRC = word timing from file; standard LRC = word timing **estimated**; TXT = **not synchronised** (progressive reading). Nothing was changed in 2.0.4.

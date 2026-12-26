@@ -1,0 +1,3 @@
+# Performance report — **NOT MEASURED**
+No performance numbers are reported. Under Xvfb with `--disable-gpu` rendering is software-only, so FPS/CPU/memory taken here would not describe real hardware, and the 30/60-minute runs were not performed. Idle/active CPU, memory growth, frame rate, worst frame gap, long-session behaviour and helper-process cleanup are **not measured**. **No 60 FPS claim is made.** The in-app diagnostics (real frame meter from 2.0.1) and `scripts/perf-harness.cjs` exist for measuring on real hardware.
+Listener cleanup: the new focus hook removes its keydown listener on unmount (covered by wiring test only).

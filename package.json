@@ -1,0 +1,130 @@
+{
+  "name": "nocturne-public",
+  "productName": "NOCTURNE Public Beta",
+  "version": "6.1.1",
+  "description": "NOCTURNE - Windows synchronized local lyrics constellation visualizer (public beta).",
+  "author": "mshivvani01",
+  "private": true,
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "concurrently -k -n vite,electron -c magenta,cyan \"vite\" \"npm run dev:electron\"",
+    "dev:electron": "tsc -p tsconfig.electron.json && wait-on tcp:127.0.0.1:5173 && cross-env NOCTURNE_DEV_URL=http://127.0.0.1:5173 electron .",
+    "clean": "node scripts/clean.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.electron.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:windows": "vitest run src/__tests__/windowsOnly310.test.ts",
+    "acceptance:preflight": "powershell -NoProfile -ExecutionPolicy Bypass -File acceptance/windows/Test-Prerequisites.ps1",
+    "smoke:electron:wm": "xvfb-run -a -s \"-screen 0 1920x1080x24\" bash -c 'openbox & sleep 1; node scripts/smoke-electron.cjs'",
+    "acceptance:run": "powershell -NoProfile -ExecutionPolicy Bypass -File acceptance/windows/Run-Acceptance.ps1",
+    "acceptance:finalize": "node scripts/acceptance/finalize-evidence.cjs",
+    "acceptance:report": "node scripts/acceptance/build-reports.cjs",
+    "acceptance:latency": "node scripts/acceptance/correlate-latency.cjs",
+    "acceptance:gates": "node scripts/acceptance/run-release-gates.cjs",
+    "build": "npm run clean && npm run typecheck && vite build && tsc -p tsconfig.electron.json",
+    "start": "electron .",
+    "pack": "npm run build && electron-builder --win --x64 --dir",
+    "dist": "npm run build && electron-builder --win --x64",
+    "dist:dir": "npm run pack",
+    "verify:fuses": "node scripts/verify-fuses.cjs release/win-unpacked/NOCTURNE.exe",
+    "dist:hardened": "npm run build && electron-builder --win --x64 -c.electronFuses.enableEmbeddedAsarIntegrityValidation=true",
+    "dist:linux-nowine": "npm run build && node -r ./scripts/no-wine-preload.cjs node_modules/electron-builder/cli.js --win --x64",
+    "smoke:electron": "node scripts/smoke-electron.cjs",
+    "smoke:escape": "node scripts/smoke-escape.cjs",
+    "smoke:a11y": "node scripts/smoke-a11y.cjs",
+    "smoke:recovery": "node scripts/smoke-recovery.cjs",
+    "audit:prod": "npm audit --omit=dev"
+  },
+  "dependencies": {
+    "framer-motion": "^11.11.17",
+    "franc-min": "^6.2.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^22.20.7",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^5.2.0",
+    "concurrently": "^9.1.0",
+    "cross-env": "^7.0.3",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^15.15.0",
+    "typescript": "^5.6.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12",
+    "wait-on": "^8.0.1"
+  },
+  "build": {
+    "appId": "com.nocturne.publicbeta",
+    "productName": "NOCTURNE Public Beta",
+    "copyright": "Copyright (c) 2026 mshivvani01",
+    "asar": true,
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "artifactName": "NOCTURNE-Setup-${version}.${ext}",
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "executableName": "NOCTURNE"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "allowElevation": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "NOCTURNE Public Beta",
+      "uninstallDisplayName": "NOCTURNE Public Beta",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true
+    },
+    "publish": null,
+    "portable": {
+      "artifactName": "NOCTURNE-${version}-Portable.${ext}"
+    }
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "overrides": {
+    "minimatch@^10.2.5": "^11.0.9",
+    "minimatch@^9.0.3": "^11.0.9"
+  }
+}

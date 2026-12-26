@@ -1,0 +1,4 @@
+# Windows acceptance tests (2.0.1) - all NOT PERFORMED (no Windows available)
+Result column: NOT PERFORMED for every row. Do not fill in until run on a physical machine.
+A Launch from desktop · B Start Spotify, play · C Track/artist detected · D Position advances · E Pause stops the clock · F Resume continues · G Track change clears old lyrics · H Enhanced LRC word timing · I Standard LRC estimated timing · J TXT progressive reading · K Duplicate detection + resolution (Review, keep one, Undo) · L Edit metadata (lyrics unchanged) · M Save backup, delete an entry, Restore backup · N Diagnostics: values live, FPS shown, Export redacted report (open the .txt: no title/artist/paths) · O Resize/maximise · P Close NOCTURNE while Spotify plays (Spotify continues) · Q Reopen (library intact) · R Install, upgrade, uninstall (data kept).
+Also record frame rate (Diagnostics) while a song plays, CPU/memory in Task Manager over 30 minutes.

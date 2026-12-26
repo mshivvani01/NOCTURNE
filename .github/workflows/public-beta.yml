@@ -1,0 +1,68 @@
+name: Public Beta Build
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/index.html'
+      - 'docs/.nojekyll'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nocturne-public-beta
+  cancel-in-progress: false
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run audit:prod
+      - run: npm run build
+  windows:
+    needs: checks
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          GH_TOKEN: ${{ github.token }}
+      - run: npm run verify:fuses
+      - name: Verify packages and produce SHA-256 manifest
+        shell: pwsh
+        run: |
+          $names = @('NOCTURNE-Setup-6.1.1.exe', 'NOCTURNE-6.1.1-Portable.exe')
+          $lines = foreach ($name in $names) {
+            $file = Get-Item (Join-Path 'release' $name) -ErrorAction Stop
+            if ($file.Length -lt 1MB) { throw "Unexpectedly small package: $name" }
+            "$((Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $name"
+          }
+          $lines | Set-Content -Encoding ascii release/SHA256SUMS.txt
+      - name: Publish free unsigned public prerelease
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v6.1.1 --repo "$env:GITHUB_REPOSITORY" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host 'Release already exists; preserving previously published files.'
+            exit 0
+          }
+          gh release create v6.1.1 release/NOCTURNE-Setup-6.1.1.exe release/NOCTURNE-6.1.1-Portable.exe release/SHA256SUMS.txt --repo "$env:GITHUB_REPOSITORY" --target "$env:GITHUB_SHA" --prerelease --title "NOCTURNE 6.1.1 Public Beta" --notes "Free local-lyrics public beta. Online lyrics lookup is disabled pending authorization; Spotify playback synchronization with local imports and animated borders remain. Windows x64, unsigned. Automated tests and packaging passed; final real Spotify Desktop acceptance is pending. Verify the attached SHA-256 manifest before installation."
+          if ($LASTEXITCODE -ne 0) { throw 'Release publication failed' }

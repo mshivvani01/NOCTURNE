@@ -1,0 +1,2 @@
+# Release report (2.0.1) - PARTIAL SOURCE RELEASE
+Deliverable: source zip only. **No installer built** (no Windows, no registry); **not code-signed**; build with `npm ci && npm run dist` -> `release\NOCTURNE-Setup-2.0.1.exe` (config unchanged, see `INSTALLER-VERIFICATION-1.9.1.md`). 2.0.0 and 1.9.2 zips are kept unchanged. Do not release until the TEST-REPORT-2.0.1 commands pass and `WINDOWS-TESTING-2.0.1.md` is completed on real hardware. Online lyrics remain dormant pending provider permission (`PROVIDER-AUTHORIZATION-1.8.md`).
